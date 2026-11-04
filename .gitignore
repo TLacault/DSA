@@ -1,5 +1,4 @@
-# Build
 /build
-
-# Config
 .vscode
+node_modules
+*.mp4
