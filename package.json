@@ -1,0 +1,11 @@
+{
+  "name": "dsa-coach",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'tools/*.test.ts'"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  }
+}

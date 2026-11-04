@@ -1,7 +1,7 @@
 /build
-.vscode
-node_modules
-*.mp4
-.superpowers
 .dsa-timer
 .hyperframes
+*.mp4
+node_modules
+.superpowers
+.vscode
