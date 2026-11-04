@@ -65,3 +65,12 @@ inline vector<optional<int>> to_level(TreeNode* root) {
     while (!out.empty() && !out.back()) out.pop_back();
     return out;
 }
+
+// For answers accepted "in any order": compare sorted(got) == sorted(want).
+template <class V> V sorted(V v) { ranges::sort(v); return v; }
+// Groups in any order, items in any order: sort each group, then the groups.
+template <class T> vector<vector<T>> canon(vector<vector<T>> vv) {
+    for (auto& v : vv) ranges::sort(v);
+    ranges::sort(vv);
+    return vv;
+}

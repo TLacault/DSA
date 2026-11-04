@@ -24,10 +24,10 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .dsa-prompt b { color: var(--ink); font-family: var(--mono); }
 
 /* Narration line under the stage: big mono fact + small reason. Stack several, fade between them. */
-.dsa-say { position: absolute; left: 120px; top: 780px; font: 600 44px var(--mono); opacity: 0; }
+.dsa-say { position: absolute; left: 120px; top: 780px; max-width: 860px; font: 600 44px var(--mono); opacity: 0; }
 .dsa-say small { display: block; margin-top: 14px; font: 500 28px var(--display); color: var(--mute); }
 .dsa-say .l { color: var(--l); } .dsa-say .r { color: var(--r); } .dsa-say .hit { color: var(--hit); }
-.dsa-outro { position: absolute; left: 120px; top: 900px; font: 700 34px var(--display); color: var(--hit); opacity: 0; }
+.dsa-outro { position: absolute; left: 120px; top: 960px; font: 700 34px var(--display); color: var(--hit); opacity: 0; }
 
 /* Boxes: array cells, stack/queue slots, hashmap entries, grid and DP cells. */
 .dsa-stage { position: absolute; }
@@ -37,7 +37,7 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .dsa-idx { position: absolute; text-align: center; font: 400 28px var(--mono); color: var(--mute); }
 .dsa-ptr { position: absolute; text-align: center; font: 800 30px var(--mono); }
 .dsa-ptr::before { content: "▲"; display: block; font-size: 34px; line-height: 1.1; }
-.dsa-label { position: absolute; font: 600 28px var(--mono); color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; }
+.dsa-label { position: absolute; white-space: nowrap; font: 600 28px var(--mono); color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; }
 
 /* Graph and tree nodes are circles; edges are SVG lines under them. */
 .dsa-node { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%;

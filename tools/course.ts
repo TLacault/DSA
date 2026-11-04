@@ -9,6 +9,7 @@ export type Role = 'warmup' | 'core' | 'stretch' | 'extra'
 export type Problem = {
   id: number; slug: string; title: string; url: string; difficulty: 'easy' | 'medium' | 'hard'
   role: Role; patterns: string[]; hints: string[]; node: string; dir: string
+  complexity?: string; anim?: string
 }
 export type Course = { nodes: NodeDef[]; problems: Problem[] }
 export type Step = { kind: 'review' | 'learn' | 'solve' | 'done'; problem?: Problem; node?: NodeDef }

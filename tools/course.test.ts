@@ -38,7 +38,9 @@ test('findProblem accepts loose ids', () => {
 test('findProblem suggests close matches for unknown ids', () => {
   const { problems } = loadCourse(ROOT)
   const r = findProblem(problems, '16') as { suggestions: Problem[] }
-  assert.deepEqual(r.suggestions.map((p) => p.id), [167])
+  assert.ok(r.suggestions.length > 0)
+  assert.ok(r.suggestions.every((p) => String(p.id).startsWith('16')))
+  assert.ok(r.suggestions.some((p) => p.id === 167))
   assert.deepEqual((findProblem(problems, '99999') as { suggestions: Problem[] }).suggestions, [])
 })
 

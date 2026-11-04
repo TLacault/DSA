@@ -15,3 +15,9 @@ TEST_CASE("tree round-trips in LeetCode level order") {
 TEST_CASE("tree trims trailing nulls like LeetCode") {
     CHECK(to_level(tree({1, null, 2, 3})) == vector<optional<int>>{1, null, 2, 3});
 }
+
+TEST_CASE("sorted and canon normalise any-order answers") {
+    CHECK(sorted(vector{3, 1, 2}) == vector{1, 2, 3});
+    CHECK(canon(vector<vector<int>>{{2, 1}, {0}}) == vector<vector<int>>{{0}, {1, 2}});
+    CHECK(canon(vector<vector<string>>{{"tea", "eat"}, {"bat"}}) == vector<vector<string>>{{"bat"}, {"eat", "tea"}});
+}

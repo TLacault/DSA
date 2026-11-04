@@ -74,8 +74,9 @@ eliminated or idle. Never invent new colours. In narration use `<span class="l|r
 |---|---|
 | `DSA.array(parent, values, {x, y, cell=130, gap=20, index=true})` | `{ el, cells[], x(i) }` with index labels |
 | `DSA.pointer(arr, "L", color, i)` | `{ el, moveTo(tl, i, at) }` arrow under a cell |
+| `DSA.sortTo(tl, arr, order, at)` | slides cells so `order[k]` (an old index) ends at position k; returns cells in new order |
 | `DSA.code(parent, cppSrc, {x=1110, y=330, width=700})` | `{ el, highlight(tl, line0, at, "active"\|"found") }` |
-| `DSA.hashmap(parent, {x, y, title})` | `{ put(tl, key, val, at), get(tl, key, at) }` rows grow down; put on an existing key replaces the value |
+| `DSA.hashmap(parent, {x, y, title})` | `{ put(tl, key, val, at), get(tl, key, at), key(k) }` rows grow down; put on an existing key replaces the value; `valW: 0` = a set (keys only) |
 | `DSA.stack(parent, {x, y=base, cell})` | `{ push(tl, v, at), pop(tl, at), items }` grows up from `y` |
 | `DSA.queue(parent, {x, y, cell})` | `{ push(tl, v, at), shift(tl, at), items }` |
 | `DSA.linkedList(parent, values, {x, y, cell, gap})` | `{ nodes[], arrows[] }` |

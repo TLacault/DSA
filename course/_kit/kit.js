@@ -27,10 +27,12 @@
     tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, at);
   };
 
-  // Seconds a narration needs on screen: 1 s to read the fact + 0.3 s per word of the reason, at least 2.2 s.
+  // Seconds a narration needs on screen: 1 s to read the fact + 0.3 s per word of the reason, at least 2.2 s,
+  // and never under HyperFrames' line_unread floor (0.75 x (0.5 s + 0.3 s per word of the whole line)).
+  const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
   DSA.readTime = (sel) => {
-    const reason = $(sel).querySelector("small")?.textContent.trim() ?? "";
-    return Math.max(2.2, 1 + 0.3 * (reason ? reason.split(/\s+/).length : 0));
+    const reason = $(sel).querySelector("small")?.textContent ?? "";
+    return Math.max(2.2, 1 + 0.3 * words(reason), 0.75 * (0.5 + 0.3 * words($(sel).textContent)) + 0.1);
   };
 
   DSA.mark = (tl, els, color, at) => tl.to(els, { borderColor: color, duration: 0.2 }, at);
@@ -50,6 +52,13 @@
       return el(stage, `dsa-cell${cell < 100 ? " sm" : ""}`, String(v), { left: `${at(i)}px`, top: "0", width: `${cell}px`, height: `${cell}px` });
     });
     return { el: stage, cells, cell, x: at };
+  };
+
+  // Slide cells into a new order. order[k] = old index of the value that ends at position k.
+  // Returns the cells in their new order, so arr.cells can be replaced by it.
+  DSA.sortTo = (tl, arr, order, at) => {
+    order.forEach((old, k) => tl.to(arr.cells[old], { x: arr.x(k) - arr.x(old), duration: 0.7, ease: "power3.inOut" }, at + k * 0.04));
+    return order.map((old) => arr.cells[old]);
   };
 
   // Pointer arrow under an array cell. Move it with p.moveTo(tl, index, at).
@@ -118,13 +127,15 @@
           rows.set(key, r);
           show(tl, r.k, at, { x: -20 });
         }
+        if (!valW) return r.k;  // set mode: keys only
         if (r.v.length) hide(tl, r.v.at(-1), at, { scale: 0.6 });
         const v = box(val, keyW + 8, r.top, valW);
         r.v.push(v);
-        show(tl, v, at + 0.1, { scale: 1.4 });
+        show(tl, v, at + (r.v.length > 1 ? 0.3 : 0.1), { scale: 1.4 });  // after the old value is gone
         return r.k;
       },
-      get(tl, key, at) { const r = rows.get(key); if (r) DSA.pulse(tl, [r.k, r.v.at(-1)], at); return r?.k; },
+      get(tl, key, at) { const r = rows.get(key); if (r) DSA.pulse(tl, [r.k, ...r.v.slice(-1)], at); return r?.k; },
+      key: (key) => rows.get(key)?.k,
     };
   };
 
