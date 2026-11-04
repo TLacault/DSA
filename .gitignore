@@ -2,3 +2,6 @@
 .vscode
 node_modules
 *.mp4
+.superpowers
+.dsa-timer
+.hyperframes
