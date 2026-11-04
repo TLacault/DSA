@@ -37,6 +37,8 @@ img, svg, video, iframe { display: block; max-width: 100%; }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
 .mono { font-family: var(--mono); }
+/* Code is read character by character: no == → ═, != → ≠ ligatures. */
+code, pre, kbd, .mono { font-variant-ligatures: none; font-feature-settings: 'calt' 0, 'liga' 0; }
 .mute { color: var(--mute); }
 .kicker { font: 600 13px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--l); }
 h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; font-weight: 700; }

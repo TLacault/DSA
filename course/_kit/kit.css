@@ -48,6 +48,6 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 
 /* Code panel with a running-line highlight. */
 .dsa-code { position: absolute; padding: 34px 0; background: var(--panel); border: 2px solid var(--line); border-radius: 22px; overflow: hidden; }
-.dsa-code pre { position: relative; font: 400 28px/48px var(--mono); padding: 0 30px; white-space: pre; }
+.dsa-code pre { position: relative; font-variant-ligatures: none; font-feature-settings: 'calt' 0, 'liga' 0; font: 400 28px/48px var(--mono); padding: 0 30px; white-space: pre; }
 .dsa-hl { position: absolute; left: 0; right: 0; top: 34px; height: 48px; background: rgba(45, 212, 191, 0.14); border-left: 5px solid var(--l); opacity: 0; }
 .tk-k { color: #ff7b72; } .tk-t { color: #79c0ff; } .tk-n { color: #a5d6ff; } .tk-c { color: var(--mute); }
