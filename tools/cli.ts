@@ -97,9 +97,9 @@ switch (cmd) {
     // HyperFrames checks and snapshots a project's index.html, so each composition is staged
     // as its own throwaway project: kit copied next to it, kit paths rewritten.
     const [nodeQ, name] = (args[0] ?? '').split('/')
-    const node = course().nodes.find((n) => n.id === nodeQ || n.id.startsWith(`${nodeQ}-`))
+    const node = nodeQ === '_kit' ? { id: '_kit' } : course().nodes.find((n) => n.id === nodeQ || n.id.startsWith(`${nodeQ}-`))
     if (!node) fail(`Unknown node "${nodeQ}". Example: ./dsa ${cmd} 02-two-pointers[/concept]`)
-    const anim = join(COURSE, node!.id, 'anim')
+    const anim = node!.id === '_kit' ? join(COURSE, '_kit') : join(COURSE, node!.id, 'anim')
     const files = (existsSync(anim) ? readdirSync(anim) : []).filter((f) => f.endsWith('.html') && (!name || f === `${name}.html`))
     if (!files.length) fail(`No animations matching "${args[0]}" in ${relative(ROOT, anim)}`)
     const out = join(anim, 'out')
@@ -108,7 +108,7 @@ switch (cmd) {
       const stage = mkdtempSync(join(tmpdir(), 'dsa-anim-'))
       cpSync(join(COURSE, '_kit'), join(stage, '_kit'), { recursive: true })
       for (const meta of ['hyperframes.json', 'meta.json']) cpSync(join(COURSE, meta), join(stage, meta))
-      writeFileSync(join(stage, 'index.html'), readFileSync(join(anim, f), 'utf8').replaceAll('../../_kit/', '_kit/'))
+      writeFileSync(join(stage, 'index.html'), readFileSync(join(anim, f), 'utf8').replace(/(\.\.\/)+_kit\//g, '_kit/'))
       const base = f.replace(/\.html$/, '')
       const extra = cmd === 'render' ? ['--output', join(out, `${base}.mp4`)]
         : cmd === 'snapshot' ? ['--output', join(out, `snap-${base}`), ...args.slice(1)] : args.slice(1)
