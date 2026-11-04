@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=block" rel="stylesheet" />
+    <link rel="stylesheet" href="../../_kit/kit.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="../../_kit/kit.js"></script>
+    <style>
+      .trip { position: absolute; top: 640px; font: 800 36px var(--mono); color: var(--hit); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1920" data-height="1080">
+      <div id="scene" class="clip" data-start="0" data-duration="34" data-track-index="0">
+        <div class="dsa-kicker">Solution · Two Pointers + sort</div>
+        <h1 class="dsa-title">3Sum</h1>
+        <p class="dsa-prompt">Every distinct triplet summing to <b>0</b>. LeetCode 15.</p>
+        <div class="dsa-label" style="left: 120px; top: 646px">out</div>
+        <div class="trip" id="o1" style="left: 220px">[-1, -1, 2]</div>
+        <div class="trip" id="o2" style="left: 500px">[-1, 0, 1]</div>
+
+        <div class="dsa-say" data-hold id="s1"><span class="l">sort first</span><small>Sorted input turns "find two that sum to -a[i]" into Two Sum II, and puts duplicates side by side.</small></div>
+        <div class="dsa-say" data-hold id="s2"><span class="r">i = -4: even -4 + 1 + 2 = -1 &lt; 0</span><small>Every sum is too small, so l runs into r. No triplet starts with -4.</small></div>
+        <div class="dsa-say" data-hold id="s3"><span class="hit">-1 + -1 + 2 = 0 ✓</span><small>Record it, then move both pointers inward.</small></div>
+        <div class="dsa-say" data-hold id="s4"><span class="hit">-1 + 0 + 1 = 0 ✓</span><small>Second hit for the same anchor. Pointers cross: next anchor.</small></div>
+        <div class="dsa-say" data-hold id="s5"><span class="r">-1 again → skip</span><small>Same anchor value means the same triplets. Skipping it is how you avoid duplicates.</small></div>
+        <div class="dsa-say" data-hold id="s6"><span class="r">i = 0: 0 + 1 + 2 = 3 &gt; 0</span><small>Too big, r moves left and meets l. Done: two triplets.</small></div>
+        <div class="dsa-outro" id="outro">O(n²) time · O(1) extra space — vs O(n³) for three loops</div>
+      </div>
+    </div>
+    <script>
+      const arr = DSA.array("#scene", [-1, 0, 1, 2, -1, -4], { x: 120, y: 400, cell: 100, gap: 16 });
+      const code = DSA.code("#scene", `
+ranges::sort(a);
+for (int i = 0; i < n - 2; ++i) {
+  if (i && a[i] == a[i-1]) continue;
+  int l = i + 1, r = n - 1;
+  while (l < r) {
+    int s = a[i] + a[l] + a[r];
+    if (s < 0) ++l;
+    else if (s > 0) --r;
+    else { out.push_back({a[i], a[l], a[r]});
+           ++l, --r; /* skip dup l */ }
+  }
+}`, { x: 1010, y: 300, width: 820 });
+      const { l, r, hit, ink, line } = DSA.color;
+      const tl = gsap.timeline({ paused: true });
+      tl.from(arr.cells, { y: 40, opacity: 0, duration: 0.5, stagger: 0.05, ease: "back.out(1.6)" }, 0.3);
+      tl.from(code.el, { x: 60, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.5);
+
+      // 1: sort
+      let t = 1.4;
+      DSA.step(tl, 1, t);
+      DSA.say(tl, "#s1", t);
+      code.highlight(tl, 0, t);
+      const c = DSA.sortTo(tl, arr, [5, 0, 4, 1, 2, 3], t + 0.5);   // [-4, -1, -1, 0, 1, 2]
+      const I = DSA.pointer(arr, "i", ink, 0), L = DSA.pointer(arr, "l", l, 1), R = DSA.pointer(arr, "r", r, 5);
+      tl.from([I.el, L.el, R.el], { opacity: 0, y: 30, duration: 0.3, stagger: 0.08 }, t + 1.5);
+      t += DSA.readTime("#s1");
+
+      const tri = (at, i, a, b, tone) => {
+        DSA.mark(tl, c[i], ink, at);
+        DSA.mark(tl, c[a], l, at);
+        DSA.mark(tl, c[b], r, at);
+        code.highlight(tl, 5, at, tone);
+      };
+
+      // 2: anchor -4, l sweeps right
+      DSA.step(tl, 2, t);
+      DSA.say(tl, "#s2", t, "#s1");
+      code.highlight(tl, 3, t);
+      [1, 2, 3, 4].forEach((li, k) => {
+        const at = t + 0.4 + k * 0.7;
+        tri(at, 0, li, 5);
+        code.highlight(tl, 6, at + 0.3);
+        tl.to(c[li], { borderColor: line, duration: 0.2 }, at + 0.5);
+        if (li < 4) L.moveTo(tl, li + 1, at + 0.5);
+        else tl.to(L.el, { opacity: 0, duration: 0.2 }, at + 0.5);  // l meets r: the loop ends
+      });
+      const d2 = Math.max(DSA.readTime("#s2"), 3.6);
+      DSA.eliminate(tl, c[0], t + d2 - 0.6);
+      DSA.reset(tl, [c[5]], t + d2 - 0.6);
+      t += d2;
+
+      // 3: anchor -1 (index 1), hit [-1, -1, 2]
+      DSA.step(tl, 3, t);
+      DSA.say(tl, "#s3", t, "#s2");
+      I.moveTo(tl, 1, t); L.moveTo(tl, 2, t); R.moveTo(tl, 5, t);
+      tl.to(L.el, { opacity: 1, duration: 0.2 }, t);
+      tri(t + 0.5, 1, 2, 5, "found");
+      code.highlight(tl, 8, t + 0.9, "found");
+      DSA.found(tl, [c[1], c[2], c[5]], t + 1.0);
+      tl.fromTo("#o1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }, t + 1.2);
+      const d3 = DSA.readTime("#s3");
+      tl.to([c[1], c[2], c[5]], { borderColor: line, backgroundColor: DSA.color.panel, color: ink, scale: 1, duration: 0.3 }, t + d3 - 0.5);
+      L.moveTo(tl, 3, t + d3 - 0.4); R.moveTo(tl, 4, t + d3 - 0.4);
+      t += d3;
+
+      // 4: same anchor, hit [-1, 0, 1]
+      DSA.step(tl, 4, t);
+      DSA.say(tl, "#s4", t, "#s3");
+      tri(t + 0.3, 1, 3, 4, "found");
+      code.highlight(tl, 8, t + 0.7, "found");
+      DSA.found(tl, [c[1], c[3], c[4]], t + 0.8);
+      tl.fromTo("#o2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }, t + 1.0);
+      const d4 = DSA.readTime("#s4");
+      tl.to([c[1], c[3], c[4]], { borderColor: line, backgroundColor: DSA.color.panel, color: ink, scale: 1, duration: 0.3 }, t + d4 - 0.5);
+      DSA.eliminate(tl, c[1], t + d4 - 0.4);
+      t += d4;
+
+      // 5: duplicate anchor skipped
+      DSA.step(tl, 5, t);
+      DSA.say(tl, "#s5", t, "#s4");
+      I.moveTo(tl, 2, t);
+      tl.to([L.el, R.el], { opacity: 0, duration: 0.2 }, t);
+      DSA.mark(tl, c[2], r, t + 0.4);
+      code.highlight(tl, 2, t + 0.4);
+      const d5 = DSA.readTime("#s5");
+      DSA.eliminate(tl, c[2], t + d5 - 0.5);
+      t += d5;
+
+      // 6: anchor 0, too big, done
+      DSA.step(tl, 6, t);
+      DSA.say(tl, "#s6", t, "#s5");
+      I.moveTo(tl, 3, t); L.moveTo(tl, 4, t); R.moveTo(tl, 5, t);
+      tl.to([L.el, R.el], { opacity: 1, duration: 0.2 }, t);
+      tri(t + 0.4, 3, 4, 5);
+      code.highlight(tl, 7, t + 0.8);
+      tl.to([L.el, R.el], { opacity: 0, duration: 0.2 }, t + 1.3);  // r would meet l: the loop ends
+      DSA.eliminate(tl, [c[3], c[4], c[5]], t + 1.8);
+      tl.fromTo("#outro", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, t + 2.2);
+      tl.to({}, { duration: 0.01 }, 34);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -6,6 +6,8 @@ url: https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
 difficulty: medium
 role: core
 patterns: [two-pointers]
+complexity: O(n) time, O(1) space
+anim: concept
 hints:
   - The array is sorted. What does comparing the sum of the smallest and largest value tell you?
   - Put one pointer at each end. If the sum is too big, which end can never be part of the answer?
