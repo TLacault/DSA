@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=block" rel="stylesheet" />
+    <link rel="stylesheet" href="../../_kit/kit.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="../../_kit/kit.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26" data-width="1920" data-height="1080">
+      <div id="scene" class="clip" data-start="0" data-duration="26" data-track-index="0">
+        <div class="dsa-kicker">Pattern 02 · Two Pointers</div>
+        <h1 class="dsa-title">Two Sum II — sorted input</h1>
+        <p class="dsa-prompt">Find two numbers that add up to <b>target = 10</b>. LeetCode 167.</p>
+
+        <div class="dsa-say" data-hold id="s1"><span class="r">1 + 15 = 16 &gt; 10</span><small>Too big. 15 can't pair with anything bigger than 1 → drop it, move R left.</small></div>
+        <div class="dsa-say" data-hold id="s2"><span class="r">1 + 11 = 12 &gt; 10</span><small>Still too big → R left.</small></div>
+        <div class="dsa-say" data-hold id="s3"><span class="l">1 + 8 = 9 &lt; 10</span><small>Too small. 1 is useless with any value ≤ 8 → move L right.</small></div>
+        <div class="dsa-say" data-hold id="s4"><span class="r">3 + 8 = 11 &gt; 10</span><small>Too big → R left.</small></div>
+        <div class="dsa-say" data-hold id="s5"><span class="l">3 + 6 = 9 &lt; 10</span><small>Too small → L right.</small></div>
+        <div class="dsa-say" data-hold id="s6"><span class="hit">4 + 6 = 10 ✓</span><small>Each step eliminated one candidate forever. That's why it's linear.</small></div>
+        <div class="dsa-outro" id="outro">O(n) time · O(1) space — vs O(n²) brute force</div>
+      </div>
+    </div>
+    <script>
+      const nums = [1, 3, 4, 6, 8, 11, 15];
+      const arr = DSA.array("#scene", nums, { x: 120, y: 400, cell: 120, gap: 16 });
+      const L = DSA.pointer(arr, "L", DSA.color.l, 0);
+      const R = DSA.pointer(arr, "R", DSA.color.r, nums.length - 1);
+      const code = DSA.code("#scene", `
+vector<int> twoSum(auto& a, int t) {
+  int l = 0, r = a.size() - 1;
+  while (l < r) {
+    int s = a[l] + a[r];
+    if (s == t) return {l+1, r+1};
+    if (s < t) ++l;
+    else       --r;
+  }
+  return {};
+}`);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from(arr.cells, { y: 40, opacity: 0, scale: 0.8, duration: 0.5, stagger: 0.05, ease: "back.out(1.6)" }, 0.5);
+      tl.from(arr.el.querySelectorAll(".dsa-idx"), { opacity: 0, duration: 0.4 }, 0.9);
+      tl.from(code.el, { x: 60, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.7);
+      tl.from([L.el, R.el], { y: 40, opacity: 0, duration: 0.4, stagger: 0.1, ease: "back.out(2)" }, 1.2);
+      code.highlight(tl, 1, 1.3);
+
+      // [l, r, decision]: "r" = --r, "l" = ++l, "hit" = found
+      const steps = [[0, 6, "r"], [0, 5, "r"], [0, 4, "l"], [1, 4, "r"], [1, 3, "l"], [2, 3, "hit"]];
+      let t = 1.9;
+      steps.forEach(([l, r, d], k) => {
+        const dur = DSA.readTime(`#s${k + 1}`); // the step lasts as long as its narration needs
+        DSA.step(tl, k + 1, t);
+        DSA.say(tl, `#s${k + 1}`, t, k ? `#s${k}` : null);
+        code.highlight(tl, 3, t);
+        DSA.pulse(tl, [arr.cells[l], arr.cells[r]], t);
+        DSA.mark(tl, arr.cells[l], DSA.color.l, t);
+        DSA.mark(tl, arr.cells[r], DSA.color.r, t);
+        if (d === "hit") {
+          code.highlight(tl, 4, t + 0.6, "found");
+          DSA.found(tl, [arr.cells[l], arr.cells[r]], t + 0.8);
+          tl.to([L.el, R.el], { color: DSA.color.hit, duration: 0.3 }, t + 0.8);
+          tl.fromTo("#outro", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, t + 1.4);
+          return;
+        }
+        const move = t + dur - 0.9; // decide, then move just before the next step
+        code.highlight(tl, d === "l" ? 5 : 6, t + 0.6);
+        DSA.eliminate(tl, arr.cells[d === "r" ? r : l], move);
+        (d === "r" ? R : L).moveTo(tl, d === "r" ? r - 1 : l + 1, move + 0.05);
+        DSA.reset(tl, arr.cells[d === "r" ? l : r], move + 0.2);
+        t += dur;
+      });
+      tl.to({}, { duration: 0.01 }, 26);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

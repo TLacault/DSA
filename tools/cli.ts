@@ -1,6 +1,7 @@
 // dsa: the course's command line. See the Guide page in the app or `./dsa help`.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findProblem, loadCourse, nextStep, type Problem } from './course.ts'
@@ -17,7 +18,9 @@ const USAGE = `usage: ./dsa <command>
   start <id>            start the timer on a problem
   done <id> <grade>     record an attempt: ${GRADES.join(' | ')}
   review                reset due problems to their stub so you re-solve from scratch
-  render <node>         render a node's animations to MP4
+  check <node>[/name]  lint + layout check a node's animations
+  snapshot <node>/<name> [--at 1,4]  PNG frames to look at (in anim/out/)
+  render <node>[/name] render animations to MP4 (in anim/out/)
   app                   start the web app`
 
 const fail = (msg: string): never => { console.error(msg); process.exit(2) }
@@ -90,15 +93,28 @@ switch (cmd) {
     }
     break
   }
-  case 'render': {
-    const node = course().nodes.find((n) => n.id === args[0] || n.id.startsWith(`${args[0]}-`))
-    if (!node) fail(`Unknown node "${args[0] ?? ''}". Example: ./dsa render 02-two-pointers`)
+  case 'check': case 'snapshot': case 'render': {
+    // HyperFrames checks and snapshots a project's index.html, so each composition is staged
+    // as its own throwaway project: kit copied next to it, kit paths rewritten.
+    const [nodeQ, name] = (args[0] ?? '').split('/')
+    const node = course().nodes.find((n) => n.id === nodeQ || n.id.startsWith(`${nodeQ}-`))
+    if (!node) fail(`Unknown node "${nodeQ}". Example: ./dsa ${cmd} 02-two-pointers[/concept]`)
     const anim = join(COURSE, node!.id, 'anim')
-    const files = existsSync(anim) ? readdirSync(anim).filter((f) => f.endsWith('.html')) : []
-    if (!files.length) fail(`No animations in ${relative(ROOT, anim)}`)
-    mkdirSync(join(anim, 'out'), { recursive: true })
+    const files = (existsSync(anim) ? readdirSync(anim) : []).filter((f) => f.endsWith('.html') && (!name || f === `${name}.html`))
+    if (!files.length) fail(`No animations matching "${args[0]}" in ${relative(ROOT, anim)}`)
+    const out = join(anim, 'out')
+    mkdirSync(out, { recursive: true })
     for (const f of files) {
-      const code = sh('npx', ['--yes', 'hyperframes@0.9.12', 'render', join(anim, f), '--output', join(anim, 'out', f.replace(/\.html$/, '.mp4'))], COURSE)
+      const stage = mkdtempSync(join(tmpdir(), 'dsa-anim-'))
+      cpSync(join(COURSE, '_kit'), join(stage, '_kit'), { recursive: true })
+      for (const meta of ['hyperframes.json', 'meta.json']) cpSync(join(COURSE, meta), join(stage, meta))
+      writeFileSync(join(stage, 'index.html'), readFileSync(join(anim, f), 'utf8').replaceAll('../../_kit/', '_kit/'))
+      const base = f.replace(/\.html$/, '')
+      const extra = cmd === 'render' ? ['--output', join(out, `${base}.mp4`)]
+        : cmd === 'snapshot' ? ['--output', join(out, `snap-${base}`), ...args.slice(1)] : args.slice(1)
+      console.log(`${cmd} ${relative(ROOT, join(anim, f))}`)
+      const code = sh('npx', ['--yes', 'hyperframes@0.9.12', cmd, stage, ...extra], stage)
+      rmSync(stage, { recursive: true, force: true })
       if (code !== 0) process.exit(code)
     }
     break

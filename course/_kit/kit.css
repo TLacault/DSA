@@ -1,0 +1,53 @@
+/* DSA Coach animation kit: house tokens and primitives. See .claude/skills/dsa-animate/SKILL.md */
+:root {
+  --ground: #0d1117;
+  --panel: #161b22;
+  --line: #30363d;
+  --ink: #e6edf3;
+  --mute: #7d8590;
+  --l: #2dd4bf;
+  --r: #f59e0b;
+  --hit: #4ade80;
+  --hit-bg: #12301f;
+  --mono: "JetBrains Mono", monospace;
+  --display: "Space Grotesk", "Inter", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); color: var(--ink); }
+#root { position: relative; width: 100%; height: 100%; font-family: var(--display); }
+.clip { position: absolute; inset: 0; }
+
+/* Titles: kicker (pattern), title (problem), prompt (one-line task). */
+.dsa-kicker { position: absolute; left: 120px; top: 96px; font: 600 28px var(--mono); color: var(--l); letter-spacing: 0.08em; text-transform: uppercase; }
+.dsa-title { position: absolute; left: 120px; top: 136px; font-size: 76px; font-weight: 700; letter-spacing: -0.03em; }
+.dsa-prompt { position: absolute; left: 120px; top: 240px; font-size: 30px; color: var(--mute); }
+.dsa-prompt b { color: var(--ink); font-family: var(--mono); }
+
+/* Narration line under the stage: big mono fact + small reason. Stack several, fade between them. */
+.dsa-say { position: absolute; left: 120px; top: 780px; font: 600 44px var(--mono); opacity: 0; }
+.dsa-say small { display: block; margin-top: 14px; font: 500 28px var(--display); color: var(--mute); }
+.dsa-say .l { color: var(--l); } .dsa-say .r { color: var(--r); } .dsa-say .hit { color: var(--hit); }
+.dsa-outro { position: absolute; left: 120px; top: 900px; font: 700 34px var(--display); color: var(--hit); opacity: 0; }
+
+/* Boxes: array cells, stack/queue slots, hashmap entries, grid and DP cells. */
+.dsa-stage { position: absolute; }
+.dsa-cell { position: absolute; display: flex; align-items: center; justify-content: center; border: 3px solid var(--line);
+  border-radius: 18px; background: var(--panel); font: 800 52px var(--mono); color: var(--ink); }
+.dsa-cell.sm { border-radius: 10px; font-size: 30px; border-width: 2px; }
+.dsa-idx { position: absolute; text-align: center; font: 400 28px var(--mono); color: var(--mute); }
+.dsa-ptr { position: absolute; text-align: center; font: 800 30px var(--mono); }
+.dsa-ptr::before { content: "▲"; display: block; font-size: 34px; line-height: 1.1; }
+.dsa-label { position: absolute; font: 600 28px var(--mono); color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Graph and tree nodes are circles; edges are SVG lines under them. */
+.dsa-node { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  border: 3px solid var(--line); background: var(--panel); font: 800 34px var(--mono); }
+.dsa-edges { position: absolute; inset: 0; overflow: visible; }
+.dsa-edges line { stroke: var(--line); stroke-width: 3; }
+.dsa-arrow { position: absolute; font: 800 34px var(--mono); color: var(--mute); }
+
+/* Code panel with a running-line highlight. */
+.dsa-code { position: absolute; padding: 34px 0; background: var(--panel); border: 2px solid var(--line); border-radius: 22px; overflow: hidden; }
+.dsa-code pre { position: relative; font: 400 28px/48px var(--mono); padding: 0 30px; white-space: pre; }
+.dsa-hl { position: absolute; left: 0; right: 0; top: 34px; height: 48px; background: rgba(45, 212, 191, 0.14); border-left: 5px solid var(--l); opacity: 0; }
+.tk-k { color: #ff7b72; } .tk-t { color: #79c0ff; } .tk-n { color: #a5d6ff; } .tk-c { color: var(--mute); }
