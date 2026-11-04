@@ -1,0 +1,23 @@
+{
+  "nodes": [
+    { "id": "00-foundations", "title": "Big-O & the C++ STL toolkit", "prereqs": [] },
+    { "id": "01-arrays-hashing", "title": "Arrays & Hashing", "prereqs": ["00-foundations"] },
+    { "id": "02-two-pointers", "title": "Two Pointers", "prereqs": ["01-arrays-hashing"] },
+    { "id": "03-sliding-window", "title": "Sliding Window", "prereqs": ["02-two-pointers"] },
+    { "id": "04-prefix-sums", "title": "Prefix Sums", "prereqs": ["01-arrays-hashing"] },
+    { "id": "05-stack", "title": "Stack / Monotonic Stack", "prereqs": ["01-arrays-hashing"] },
+    { "id": "06-binary-search", "title": "Binary Search", "prereqs": ["02-two-pointers"] },
+    { "id": "07-linked-list", "title": "Linked List", "prereqs": ["02-two-pointers"] },
+    { "id": "08-trees", "title": "Trees: DFS / BFS", "prereqs": ["05-stack", "07-linked-list"] },
+    { "id": "09-bst", "title": "Binary Search Trees", "prereqs": ["06-binary-search", "08-trees"] },
+    { "id": "10-heaps", "title": "Heaps / Top-K", "prereqs": ["08-trees"] },
+    { "id": "11-backtracking", "title": "Backtracking", "prereqs": ["08-trees"] },
+    { "id": "12-graphs", "title": "Graphs", "prereqs": ["08-trees"] },
+    { "id": "13-advanced-graphs", "title": "Advanced Graphs", "prereqs": ["10-heaps", "12-graphs"] },
+    { "id": "14-dp-1d", "title": "Dynamic Programming 1D", "prereqs": ["11-backtracking"] },
+    { "id": "15-dp-2d", "title": "Dynamic Programming 2D", "prereqs": ["14-dp-1d"] },
+    { "id": "16-greedy-intervals", "title": "Greedy & Intervals", "prereqs": ["06-binary-search", "10-heaps"] },
+    { "id": "17-tries-bits-math", "title": "Tries, Bits & Math", "prereqs": ["08-trees"] },
+    { "id": "18-mock-interviews", "title": "Mock Interviews", "prereqs": ["13-advanced-graphs", "15-dp-2d", "16-greedy-intervals", "17-tries-bits-math", "03-sliding-window", "04-prefix-sums", "09-bst"] }
+  ]
+}
