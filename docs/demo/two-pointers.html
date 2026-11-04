@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=block" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0d1117;
+        --panel: #161b22;
+        --line: #30363d;
+        --ink: #e6edf3;
+        --mute: #7d8590;
+        --l: #2dd4bf;
+        --r: #f59e0b;
+        --hit: #4ade80;
+        --mono: "JetBrains Mono", monospace;
+        --display: "Space Grotesk", "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); color: var(--ink); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--display); }
+      .clip { position: absolute; inset: 0; }
+
+      #kicker { position: absolute; left: 120px; top: 96px; font: 600 26px var(--mono); color: var(--l); letter-spacing: 0.08em; text-transform: uppercase; }
+      #title { position: absolute; left: 120px; top: 136px; font-size: 76px; font-weight: 700; letter-spacing: -0.03em; }
+      #prompt { position: absolute; left: 120px; top: 240px; font-size: 30px; color: var(--mute); }
+      #prompt b { color: var(--ink); font-family: var(--mono); }
+
+      #arr { position: absolute; left: 120px; top: 400px; width: 1030px; height: 300px; }
+      .cell { position: absolute; top: 0; width: 130px; height: 130px; border: 3px solid var(--line); border-radius: 18px; background: var(--panel);
+              display: flex; align-items: center; justify-content: center; font: 800 52px var(--mono); }
+      .idx { position: absolute; top: -40px; width: 130px; text-align: center; font: 400 22px var(--mono); color: var(--mute); }
+      .ptr { position: absolute; top: 150px; width: 130px; text-align: center; font: 800 30px var(--mono); }
+      .ptr::before { content: "▲"; display: block; font-size: 34px; line-height: 1.1; }
+      #pl { color: var(--l); }
+      #pr { color: var(--r); }
+
+      .say { position: absolute; left: 120px; top: 780px; font: 600 44px var(--mono); opacity: 0; }
+      .say .gt { color: var(--r); } .say .lt { color: var(--l); } .say .eq { color: var(--hit); }
+      .say small { display: block; margin-top: 14px; font: 500 28px var(--display); color: var(--mute); }
+
+      #code { position: absolute; left: 1250px; top: 330px; width: 560px; padding: 34px 0; background: var(--panel); border: 2px solid var(--line); border-radius: 22px; overflow: hidden; }
+      #code pre { position: relative; font: 400 23px/44px var(--mono); padding: 0 30px; white-space: pre; }
+      #hl { position: absolute; left: 0; right: 0; top: 34px; height: 44px; background: rgba(45, 212, 191, 0.14); border-left: 5px solid var(--l); opacity: 0; }
+      .k { color: #ff7b72; } .t { color: #79c0ff; } .n { color: #a5d6ff; } .c { color: var(--mute); }
+
+      #big { position: absolute; left: 120px; top: 900px; font: 700 34px var(--display); color: var(--hit); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+      <div id="scene" class="clip" data-start="0" data-duration="15" data-track-index="0">
+        <div id="kicker">Pattern 03 · Two Pointers</div>
+        <h1 id="title">Two Sum II — sorted input</h1>
+        <p id="prompt">Find two numbers that add up to <b>target = 10</b>. LeetCode 167.</p>
+
+        <div id="arr"></div>
+
+        <div class="say" id="s0"><span class="gt">1 + 15 = 16 &gt; 10</span><small>Too big. 15 can't pair with anything bigger than 1 → drop it, move R left.</small></div>
+        <div class="say" id="s1"><span class="gt">1 + 11 = 12 &gt; 10</span><small>Still too big → R left.</small></div>
+        <div class="say" id="s2"><span class="lt">1 + 8 = 9 &lt; 10</span><small>Too small. 1 is useless with any value ≤ 8 → move L right.</small></div>
+        <div class="say" id="s3"><span class="gt">3 + 8 = 11 &gt; 10</span><small>Too big → R left.</small></div>
+        <div class="say" id="s4"><span class="lt">3 + 6 = 9 &lt; 10</span><small>Too small → L right.</small></div>
+        <div class="say" id="s5"><span class="eq">4 + 6 = 10 ✓</span><small>Each step eliminated one candidate forever. That's why it's linear.</small></div>
+
+        <div id="code"><div id="hl"></div><pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; twoSum(<span class="t">auto</span>&amp; a, <span class="t">int</span> t) {
+  <span class="t">int</span> l = <span class="n">0</span>, r = a.size() - <span class="n">1</span>;
+  <span class="k">while</span> (l &lt; r) {
+    <span class="t">int</span> s = a[l] + a[r];
+    <span class="k">if</span> (s == t) <span class="k">return</span> {l+<span class="n">1</span>, r+<span class="n">1</span>};
+    <span class="k">if</span> (s &lt; t) ++l;
+    <span class="k">else</span>       --r;
+  }
+  <span class="k">return</span> {};
+}</pre></div>
+
+        <div id="big">O(n) time · O(1) space — vs O(n²) brute force</div>
+      </div>
+    </div>
+    <script>
+      const nums = [1, 3, 4, 6, 8, 11, 15];
+      const arr = document.getElementById("arr");
+      nums.forEach((v, i) => {
+        arr.insertAdjacentHTML("beforeend",
+          `<div class="idx" style="left:${i * 150}px">${i}</div><div class="cell" id="c${i}" style="left:${i * 150}px">${v}</div>`);
+      });
+      arr.insertAdjacentHTML("beforeend", `<div class="ptr" id="pl">L</div><div class="ptr" id="pr">R</div>`);
+
+      const X = (i) => i * 150;
+      const lineY = (n) => 34 + n * 44; // code line n (0-based)
+      const tl = gsap.timeline({ paused: true });
+
+      // intro
+      tl.from(["#kicker", "#title", "#prompt"], { y: 30, opacity: 0, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 0.1);
+      tl.from(".cell", { y: 40, opacity: 0, scale: 0.8, duration: 0.5, stagger: 0.05, ease: "back.out(1.6)" }, 0.5);
+      tl.from(".idx", { opacity: 0, duration: 0.4 }, 0.9);
+      tl.from("#code", { x: 60, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.7);
+      gsap.set("#pl", { x: X(0) }); gsap.set("#pr", { x: X(6) });
+      tl.from(["#pl", "#pr"], { y: 40, opacity: 0, duration: 0.4, stagger: 0.1, ease: "back.out(2)" }, 1.2);
+      tl.to("#hl", { opacity: 1, y: lineY(1) - 34, duration: 0.3 }, 1.3);
+
+      // steps: [l, r, decision] ; decision: "r" = --r, "l" = ++l, "hit"
+      const steps = [[0, 6, "r"], [0, 5, "r"], [0, 4, "l"], [1, 4, "r"], [1, 3, "l"], [2, 3, "hit"]];
+      const STEP = 1.75, T0 = 1.9;
+      steps.forEach(([l, r, d], k) => {
+        const t = T0 + k * STEP;
+        if (k > 0) tl.to(`#s${k - 1}`, { opacity: 0, y: -10, duration: 0.2 }, t - 0.05);
+        tl.fromTo(`#s${k}`, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t);
+        tl.to("#hl", { y: lineY(3) - 34, duration: 0.25, ease: "power2.inOut" }, t);
+        tl.to([`#c${l}`, `#c${r}`], { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1 }, t);
+        tl.to(`#c${l}`, { borderColor: "#2dd4bf", duration: 0.2 }, t);
+        tl.to(`#c${r}`, { borderColor: "#f59e0b", duration: 0.2 }, t);
+        const decLine = d === "hit" ? 4 : d === "l" ? 5 : 6;
+        tl.to("#hl", { y: lineY(decLine) - 34, duration: 0.25, ease: "power2.inOut" }, t + 0.6);
+        if (d === "hit") {
+          tl.to("#hl", { backgroundColor: "rgba(74,222,128,0.16)", borderLeftColor: "#4ade80", duration: 0.2 }, t + 0.6);
+          tl.to([`#c${l}`, `#c${r}`], { borderColor: "#4ade80", backgroundColor: "#12301f", color: "#4ade80", scale: 1.12, duration: 0.4, ease: "back.out(3)" }, t + 0.8);
+          tl.to(["#pl", "#pr"], { color: "#4ade80", duration: 0.3 }, t + 0.8);
+          tl.fromTo("#big", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, t + 1.4);
+        } else {
+          const gone = d === "r" ? r : l;
+          tl.to(`#c${gone}`, { opacity: 0.22, borderColor: "#30363d", scale: 0.92, duration: 0.35 }, t + 1.0);
+          tl.to(d === "r" ? "#pr" : "#pl", { x: X(d === "r" ? r - 1 : l + 1), duration: 0.45, ease: "power3.inOut" }, t + 1.05);
+          tl.to(`#c${d === "r" ? l : r}`, { borderColor: "#30363d", duration: 0.3 }, t + 1.2);
+        }
+      });
+      tl.to({}, { duration: 0.01 }, 15);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
