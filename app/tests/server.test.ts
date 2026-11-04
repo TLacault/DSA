@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { resolveInside } from '../server/utils/paths'
-import { parseAttempt } from '../server/utils/attempt'
+import { isJsonRequest, parseAttempt } from '../server/utils/attempt'
 import { problemView } from '../server/utils/view'
 import { labelsOf } from '../app/utils/labels'
 import type { Problem } from '../../tools/course.ts'
@@ -51,5 +51,17 @@ describe('labelsOf', () => {
   })
   test('is empty when there are no step labels', () => {
     expect(labelsOf({ labels: {} })).toEqual([])
+  })
+})
+
+describe('isJsonRequest', () => {
+  test('accepts application/json, with or without charset', () => {
+    expect(isJsonRequest('application/json')).toBe(true)
+    expect(isJsonRequest('application/json; charset=utf-8')).toBe(true)
+  })
+  test('rejects the simple content types a cross-site form can send', () => {
+    expect(isJsonRequest('text/plain')).toBe(false)
+    expect(isJsonRequest('application/x-www-form-urlencoded')).toBe(false)
+    expect(isJsonRequest(undefined)).toBe(false)
   })
 })

@@ -1,7 +1,8 @@
 import { loadProgress, localToday, recordAttempt, saveProgress } from '../../../tools/progress.ts'
-import { parseAttempt } from '../utils/attempt'
+import { isJsonRequest, parseAttempt } from '../utils/attempt'
 
 export default defineEventHandler(async (event) => {
+  if (!isJsonRequest(getHeader(event, 'content-type'))) throw createError({ statusCode: 415, statusMessage: 'Send JSON' })
   const parsed = parseAttempt(await readBody(event))
   if (typeof parsed === 'string') throw createError({ statusCode: 400, statusMessage: parsed })
   const { course } = snapshot()

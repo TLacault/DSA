@@ -11,3 +11,7 @@ export function parseAttempt(body: unknown): AttemptInput | string {
   if (typeof minutes !== 'number' || minutes < 0 || !Number.isFinite(minutes)) return 'minutes must be a number ≥ 0'
   return { problem: b.problem as number, grade: b.grade as Grade, minutes: Math.round(minutes) }
 }
+
+// A cross-site page can only send text/plain or form bodies without a CORS preflight:
+// requiring JSON keeps other sites from writing to progress.json while the app runs.
+export const isJsonRequest = (contentType: string | undefined) => /^application\/json\b/i.test(contentType ?? '')

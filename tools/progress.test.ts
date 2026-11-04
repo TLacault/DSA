@@ -76,3 +76,13 @@ test('recordAttempt does not mutate its input', () => {
   solve(p, 167, '2026-11-04')
   assert.deepEqual(p, { version: 1, attempts: [], reviews: {} })
 })
+
+test('a pass after peeking is a first solve, not a review', () => {
+  let p = solve(empty(), 167, '2026-11-04', 'peeked')
+  p = solve(p, 167, '2026-11-05', 'clean')
+  assert.equal(p.attempts[1].review, false)
+  assert.deepEqual(p.reviews['167'], { due: '2026-11-06', step: 0 })
+  assert.equal(isPassed(p, 167), false)
+  p = solve(p, 167, '2026-11-06', 'clean')
+  assert.equal(isPassed(p, 167), true)
+})

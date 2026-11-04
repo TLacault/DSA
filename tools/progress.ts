@@ -35,8 +35,10 @@ export function recordAttempt(p: Progress, a: Omit<Attempt, 'review'>): Progress
   const cur = p.reviews[key]
   let next: ReviewState | undefined = cur
   let review = false
+  // Only a problem already solved once can be reviewed: a pass after peeking or failing is a first solve.
+  const solvedBefore = p.attempts.some((x) => x.problem === a.problem && isPassing(x.grade))
   if (!isPassing(a.grade)) next = { due: addDays(a.date, 1), step: 0 }
-  else if (!cur) next = { due: addDays(a.date, INTERVALS[0]), step: 0 }
+  else if (!cur || !solvedBefore) next = { due: addDays(a.date, INTERVALS[0]), step: 0 }
   else if (a.date >= cur.due) {
     review = true
     const step = Math.min(cur.step + 1, INTERVALS.length - 1)

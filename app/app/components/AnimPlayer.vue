@@ -26,6 +26,8 @@ let tl: Timeline | null = null
 // or it keeps pulling the time back toward its own target.
 let driver: { kill(): void } | null = null
 const stopDriver = () => { driver?.kill(); driver = null }
+// GSAP's seek() suppresses onUpdate, so every jump syncs the readout itself.
+const seekTo = (t: number) => { tl!.pause().seek(t); time.value = tl!.time() }
 const drive = (to: number) => {
   stopDriver()
   driver = tl!.tweenTo(to, { onComplete: () => { playing.value = false; driver = null } }) as { kill(): void }
@@ -59,8 +61,7 @@ function ready(t: Timeline) {
 
 function freeze() {
   const step = labels.value.find((l) => l.n === props.freezeAt) ?? labels.value[Math.floor(labels.value.length / 2)]
-  tl!.pause().seek(step.time)
-  time.value = step.time
+  seekTo(step.time)
   frozen.value = true
 }
 
@@ -77,7 +78,7 @@ function toggle() {
   if (!tl || frozen.value) return
   stopDriver()
   if (playing.value) { tl.pause(); playing.value = false; return }
-  if (time.value >= duration.value - 0.05) tl.seek(0)
+  if (time.value >= duration.value - 0.05) seekTo(0)
   tl.timeScale(rate.value).play()
   playing.value = true
 }
@@ -89,13 +90,13 @@ function step(dir: 1 | -1) {
     const nextStep = labels.value.find((l) => l.time > time.value + 0.05)
     const end = labels.value.find((l) => l.time > (nextStep?.time ?? Infinity) + 0.05)?.time ?? duration.value
     if (!nextStep) return
-    tl.pause().seek(nextStep.time)
+    seekTo(nextStep.time)
     playing.value = true
     tl.timeScale(rate.value)
     drive(end - 0.05)
   } else {
     const prev = [...labels.value].reverse().find((l) => l.time < time.value - 0.6) ?? labels.value[0]
-    tl.pause().seek(prev.time)
+    seekTo(prev.time)
     playing.value = false
   }
 }
@@ -104,7 +105,7 @@ function scrub(e: Event) {
   if (!tl || frozen.value) return
   const v = Number((e.target as HTMLInputElement).value)
   stopDriver()
-  tl.pause().seek(v)
+  seekTo(v)
   playing.value = false
 }
 
