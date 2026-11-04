@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=block" rel="stylesheet" />
+    <link rel="stylesheet" href="../../_kit/kit.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="../../_kit/kit.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1920" data-height="1080">
+      <div id="scene" class="clip" data-start="0" data-duration="16" data-track-index="0">
+        <div class="dsa-kicker">Pattern 01 · Hashing</div>
+        <h1 class="dsa-title">Contains Duplicate</h1>
+        <p class="dsa-prompt">Does any value appear twice? LeetCode 217.</p>
+
+        <div class="dsa-say" data-hold id="s1"><span class="l">3: not seen → insert</span><small>The set remembers every value you've passed.</small></div>
+        <div class="dsa-say" data-hold id="s2"><span class="l">1: not seen → insert</span><small>Each "seen it?" is one hash lookup: O(1).</small></div>
+        <div class="dsa-say" data-hold id="s3"><span class="l">4: not seen → insert</span><small>Still no repeat.</small></div>
+        <div class="dsa-say" data-hold id="s4"><span class="hit">1: already in the set → true</span><small>One pass with memory replaces comparing every pair.</small></div>
+        <div class="dsa-outro" id="outro">O(n) time · O(n) space — vs O(n²) nested loops</div>
+      </div>
+    </div>
+    <script>
+      const nums = [3, 1, 4, 1, 5];
+      const arr = DSA.array("#scene", nums, { x: 120, y: 420, cell: 110, gap: 16 });
+      const P = DSA.pointer(arr, "x", DSA.color.l, 0);
+      const set = DSA.hashmap("#scene", { x: 820, y: 420, title: "unordered_set", keyW: 120, valW: 0 });
+      const code = DSA.code("#scene", `
+bool containsDuplicate(auto& a) {
+  unordered_set<int> seen;
+  for (int x : a) {
+    if (seen.contains(x))
+      return true;
+    seen.insert(x);
+  }
+  return false;
+}`, { y: 330 });
+      const { l, hit } = DSA.color;
+      const tl = gsap.timeline({ paused: true });
+      tl.from(arr.cells, { y: 40, opacity: 0, duration: 0.5, stagger: 0.05, ease: "back.out(1.6)" }, 0.3);
+      tl.from(code.el, { x: 60, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.5);
+      code.highlight(tl, 1, 1.0);
+
+      let t = 1.6;
+      [0, 1, 2].forEach((i) => {
+        const dur = DSA.readTime(`#s${i + 1}`);
+        DSA.step(tl, i + 1, t);
+        DSA.say(tl, `#s${i + 1}`, t, i ? `#s${i}` : null);
+        P.moveTo(tl, i, t);
+        DSA.mark(tl, arr.cells[i], l, t + 0.2);
+        code.highlight(tl, 3, t + 0.2);
+        code.highlight(tl, 5, t + 0.9);
+        set.put(tl, String(nums[i]), null, t + 1.0);
+        DSA.reset(tl, arr.cells[i], t + dur - 0.4);
+        t += dur;
+      });
+
+      DSA.step(tl, 4, t);
+      DSA.say(tl, "#s4", t, "#s3");
+      P.moveTo(tl, 3, t);
+      DSA.mark(tl, arr.cells[3], l, t + 0.2);
+      code.highlight(tl, 3, t + 0.2);
+      set.get(tl, "1", t + 0.7);
+      code.highlight(tl, 4, t + 1.0, "found");
+      DSA.found(tl, [arr.cells[1], arr.cells[3], set.key("1")], t + 1.1);
+      tl.to(P.el, { color: hit, duration: 0.3 }, t + 1.1);
+      DSA.eliminate(tl, arr.cells[4], t + 1.4);
+      tl.fromTo("#outro", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, t + 1.8);
+      tl.to({}, { duration: 0.01 }, 16);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
