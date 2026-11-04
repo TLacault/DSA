@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=block" rel="stylesheet" />
+    <link rel="stylesheet" href="../../_kit/kit.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="../../_kit/kit.js"></script>
+    <style>.dsa-say { top: 850px; } .dsa-outro { top: 975px; }</style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1920" data-height="1080">
+      <div id="scene" class="clip" data-start="0" data-duration="17" data-track-index="0">
+        <div class="dsa-kicker">Solution · STL</div>
+        <h1 class="dsa-title">Intersection of Two Arrays</h1>
+        <p class="dsa-prompt">Distinct values present in both. LeetCode 349.</p>
+
+        <div class="dsa-say" data-hold id="s1"><span class="l">set(nums1) = {1, 2}</span><small>Building the set drops the duplicates for free.</small></div>
+        <div class="dsa-say" data-hold id="s2"><span class="hit">2: erase succeeds → output 2</span><small>erase returns 1 only if 2 was still there, then removes it.</small></div>
+        <div class="dsa-say" data-hold id="s3"><span class="r">2 again: erase returns 0 → skip</span><small>It was already taken, so each common value comes out once.</small></div>
+        <div class="dsa-outro" id="outro">O(n + m) time · O(n) space</div>
+      </div>
+    </div>
+    <script>
+      const a = DSA.array("#scene", [1, 2, 2, 1], { x: 120, y: 380, cell: 100, gap: 16 });
+      const b = DSA.array("#scene", [2, 2], { x: 120, y: 620, cell: 100, gap: 16 });
+      const P = DSA.pointer(b, "x", DSA.color.l, 0);
+      const set = DSA.hashmap("#scene", { x: 640, y: 380, title: "seen", keyW: 100, valW: 0 });
+      const out = DSA.queue("#scene", { x: 640, y: 620, cell: 100, title: "out" });
+      const code = DSA.code("#scene", `
+vector<int> intersection(auto& a, auto& b) {
+  unordered_set<int> seen(a.begin(), a.end());
+  vector<int> out;
+  for (int x : b)
+    if (seen.erase(x))
+      out.push_back(x);
+  return out;
+}`, { x: 1010, width: 820 });
+      const { l, r } = DSA.color;
+      const tl = gsap.timeline({ paused: true });
+      tl.from([...a.cells, ...b.cells], { y: 40, opacity: 0, duration: 0.5, stagger: 0.05, ease: "back.out(1.6)" }, 0.3);
+      tl.from(code.el, { x: 60, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.5);
+
+      let t = 1.4;
+      DSA.step(tl, 1, t);
+      DSA.say(tl, "#s1", t);
+      code.highlight(tl, 1, t);
+      [1, 2, 2, 1].forEach((v, i) => {
+        DSA.mark(tl, a.cells[i], l, t + 0.3 + i * 0.4);
+        if (i < 2) set.put(tl, String(v), null, t + 0.4 + i * 0.4);
+        else set.get(tl, String(v), t + 0.4 + i * 0.4);
+      });
+      DSA.reset(tl, a.cells, t + 2.2);
+      t += Math.max(DSA.readTime("#s1"), 2.8);
+
+      DSA.step(tl, 2, t);
+      DSA.say(tl, "#s2", t, "#s1");
+      DSA.mark(tl, b.cells[0], l, t + 0.2);
+      code.highlight(tl, 4, t + 0.2);
+      set.get(tl, "2", t + 0.6);
+      DSA.eliminate(tl, set.key("2"), t + 1.1);
+      code.highlight(tl, 5, t + 1.2, "found");
+      out.push(tl, 2, t + 1.3);
+      t += DSA.readTime("#s2");
+
+      DSA.step(tl, 3, t);
+      DSA.say(tl, "#s3", t, "#s2");
+      P.moveTo(tl, 1, t);
+      DSA.mark(tl, b.cells[1], r, t + 0.3);
+      code.highlight(tl, 4, t + 0.3);
+      DSA.eliminate(tl, b.cells[1], t + 1.2);
+      code.highlight(tl, 6, t + 1.6);
+      tl.fromTo("#outro", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, t + 2.0);
+      tl.to({}, { duration: 0.01 }, 17);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

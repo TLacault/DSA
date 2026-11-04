@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=block" rel="stylesheet" />
+    <link rel="stylesheet" href="../../_kit/kit.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="../../_kit/kit.js"></script>
+    <style>
+      #table { position: absolute; left: 1250px; top: 360px; font: 600 34px/1 var(--mono); }
+      #table .row { display: grid; grid-template-columns: 230px 330px; padding: 18px 0; border-bottom: 2px solid var(--line); opacity: 0; }
+      #table .row span:last-child { text-align: right; }
+      #table .bad { color: var(--r); }
+      #table .head { color: var(--mute); font-size: 28px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="24" data-width="1920" data-height="1080">
+      <div id="scene" class="clip" data-start="0" data-duration="24" data-track-index="0">
+        <div class="dsa-kicker">Node 00 · Big-O</div>
+        <h1 class="dsa-title">How much work does your loop do?</h1>
+        <p class="dsa-prompt">Same 8 values, three ways to look at them.</p>
+
+        <div class="dsa-say" data-hold id="s1"><span class="l">8 values → 8 steps</span><small>One pass touches each value once: O(n). Double the input, double the work.</small></div>
+        <div class="dsa-say" data-hold id="s2"><span class="r">8 · 7 / 2 = 28 checks</span><small>A loop inside a loop compares every pair: O(n²). Double the input, four times the work.</small></div>
+        <div class="dsa-say" data-hold id="s3"><span class="hit">3 halvings, found 38</span><small>Sorted input lets you throw away half each step: O(log n).</small></div>
+        <div class="dsa-say" data-hold id="s4"><span class="l">n = 100 000</span><small>LeetCode allows about 10⁸ simple steps. Read n in the constraints, then pick the complexity that fits.</small></div>
+
+        <div id="table">
+          <div class="row head" id="t0"><span>n = 100 000</span><span>steps</span></div>
+          <div class="row" id="t1"><span>O(log n)</span><span>17</span></div>
+          <div class="row" id="t2"><span>O(n)</span><span>100 000</span></div>
+          <div class="row" id="t3"><span>O(n log n)</span><span>1.7 million</span></div>
+          <div class="row bad" id="t4"><span>O(n²)</span><span>10 billion ✗</span></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const vals = [2, 5, 8, 12, 16, 23, 38, 56];
+      const arr = DSA.array("#scene", vals, { x: 120, y: 420, cell: 110, gap: 16 });
+      const P = DSA.pointer(arr, "i", DSA.color.l, 0);
+      const J = DSA.pointer(arr, "j", DSA.color.r, 1);
+      const { l, r, hit, line } = DSA.color;
+      const tl = gsap.timeline({ paused: true });
+      tl.from(arr.cells, { y: 40, opacity: 0, duration: 0.5, stagger: 0.05, ease: "back.out(1.6)" }, 0.3);
+      tl.set(J.el, { opacity: 0 }, 0);
+
+      // 1: one pass
+      let t = 1.6;
+      DSA.step(tl, 1, t);
+      DSA.say(tl, "#s1", t);
+      vals.forEach((_, i) => {
+        P.moveTo(tl, i, t + i * 0.35);
+        DSA.visit(tl, arr.cells[i], l, t + i * 0.35 + 0.2);
+      });
+      DSA.reset(tl, arr.cells, t + 3.2);
+      tl.to(arr.cells, { color: DSA.color.ink, duration: 0.3 }, t + 3.2);
+      P.moveTo(tl, 0, t + 3.2);
+      t += Math.max(DSA.readTime("#s1"), 3.8);
+
+      // 2: every pair
+      DSA.step(tl, 2, t);
+      DSA.say(tl, "#s2", t, "#s1");
+      tl.to(J.el, { opacity: 1, duration: 0.2 }, t);
+      let k = 0;
+      for (let i = 0; i < 8; i++)
+        for (let j = i + 1; j < 8; j++, k++) {
+          const at = t + 0.3 + k * 0.11;
+          if (j === i + 1) P.moveTo(tl, i, at);
+          tl.to(J.el, { x: arr.x(j), duration: 0.08 }, at);
+          tl.to(arr.cells[j], { borderColor: r, duration: 0.04 }, at);
+          tl.to(arr.cells[j], { borderColor: line, duration: 0.05 }, at + 0.06);
+        }
+      t += Math.max(DSA.readTime("#s2"), 0.3 + k * 0.11 + 0.6);
+      tl.to([P.el, J.el], { opacity: 0, duration: 0.2 }, t - 0.3);
+
+      // 3: binary search for 38
+      DSA.step(tl, 3, t);
+      DSA.say(tl, "#s3", t, "#s2");
+      const M = DSA.pointer(arr, "mid", DSA.color.hit, 3);
+      tl.from(M.el, { opacity: 0, duration: 0.2 }, t);
+      const probes = [[3, [0, 1, 2, 3]], [5, [4, 5]], [6, null]];
+      probes.forEach(([mid, drop], n) => {
+        const at = t + 0.3 + n * 1.0;
+        M.moveTo(tl, mid, at);
+        DSA.mark(tl, arr.cells[mid], hit, at + 0.4);
+        if (drop) DSA.eliminate(tl, drop.map((i) => arr.cells[i]), at + 0.75);
+        else DSA.found(tl, arr.cells[mid], at + 0.5);
+      });
+      t += Math.max(DSA.readTime("#s3"), 3.6);
+
+      // 4: the numbers at interview size
+      DSA.step(tl, 4, t);
+      DSA.say(tl, "#s4", t, "#s3");
+      tl.to(["#t0", "#t1", "#t2", "#t3", "#t4"], { opacity: 1, duration: 0.4, stagger: 0.35 }, t + 0.2);
+      tl.to("#t4", { scale: 1.05, transformOrigin: "left center", duration: 0.3, yoyo: true, repeat: 1 }, t + 2.2);
+      tl.to({}, { duration: 0.01 }, 24);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
