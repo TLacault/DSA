@@ -70,7 +70,7 @@ pnpm install && (cd app && pnpm install)   # once
 
 - **Problems** live in `course/<node>/problems/<id>/`: a stub, a reference solution and [doctest](https://github.com/doctest/doctest) tests, built by CMake with sanitizers on.
 - **Animations** are HTML compositions timed with GSAP (HyperFrames). The app plays them in the browser, and the same files render to MP4.
-- **The app** is Nuxt 4. It reads the course and your progress straight from the repo, so your progress is a file you commit.
+- **The app** is Nuxt 4. It reads the course and your progress straight from the repo, so your progress is a plain JSON file next to the course.
 - **The CLI** is plain TypeScript run by Node, with tests (`pnpm test`).
 
 More detail: [`docs/GUIDE.md`](docs/GUIDE.md) (how to use it, also the Guide page in the app) and [`docs/DESIGN.md`](docs/DESIGN.md) (why it's built this way).
